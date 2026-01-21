@@ -14,13 +14,10 @@ namespace projekt_zespolowy.Data
         public DbSet<Transaction> Transactions { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Budget> Budgets { get; set; }
-
         public DbSet<PaymentEvent> PaymentEvents { get; set; }
-
-        // Dodana tabela dla Długów i Pożyczek
         public DbSet<Liability> Liabilities { get; set; }
-
         public DbSet<SavingsGoal> SavingsGoals { get; set; }
+        public DbSet<Tag> Tags { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

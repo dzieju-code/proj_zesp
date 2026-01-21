@@ -159,6 +159,21 @@ namespace projekt_zespolowy.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("TagTransaction", b =>
+                {
+                    b.Property<int>("TagsId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TransactionsId")
+                        .HasColumnType("int");
+
+                    b.HasKey("TagsId", "TransactionsId");
+
+                    b.HasIndex("TransactionsId");
+
+                    b.ToTable("TagTransaction");
+                });
+
             modelBuilder.Entity("projekt_zespolowy.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -407,6 +422,23 @@ namespace projekt_zespolowy.Migrations
                     b.ToTable("SavingsGoals");
                 });
 
+            modelBuilder.Entity("projekt_zespolowy.Models.Tag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tags");
+                });
+
             modelBuilder.Entity("projekt_zespolowy.Models.Transaction", b =>
                 {
                     b.Property<int>("Id")
@@ -491,6 +523,21 @@ namespace projekt_zespolowy.Migrations
                     b.HasOne("projekt_zespolowy.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TagTransaction", b =>
+                {
+                    b.HasOne("projekt_zespolowy.Models.Tag", null)
+                        .WithMany()
+                        .HasForeignKey("TagsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("projekt_zespolowy.Models.Transaction", null)
+                        .WithMany()
+                        .HasForeignKey("TransactionsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

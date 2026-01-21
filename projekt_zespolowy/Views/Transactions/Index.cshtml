@@ -7,17 +7,22 @@
 <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Historia Transakcji</h2>
-        <a asp-action="Create" class="btn btn-success">
-            <i class="bi bi-plus-circle"></i> + Nowa Transakcja
-        </a>
+        <div>
+            @* Przycisk do zarządzania tagami *@
+            <a asp-controller="Tags" asp-action="Index" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-tags"></i> Zarządzaj Tagami
+            </a>
+            <a asp-action="Create" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> + Nowa Transakcja
+            </a>
+        </div>
     </div>
 
     <div class="card mb-4 bg-light">
         <div class="card-body">
             <form asp-action="Index" method="get">
                 <div class="row g-3">
-
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label fw-bold">Szukaj (Opis / Kwota)</label>
                         <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="np. Zakupy lub 50.00" />
                     </div>
@@ -39,14 +44,18 @@
                         <input type="date" name="dateTo" value="@ViewData["DateTo"]" class="form-control" />
                     </div>
 
-                    <div class="col-md-1 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100" title="Filtruj">Szukaj</button>
+                    <div class="col-md-2">
+                        <label class="form-label fw-bold">Tag</label>
+                        <select name="tagId" class="form-select" asp-items="ViewBag.AllTags">
+                            <option value="">Wszystkie tagi</option>
+                        </select>
                     </div>
                 </div>
 
-                <div class="row mt-2">
-                    <div class="col-12 text-end">
-                        <a asp-action="Index" class="text-decoration-none small text-muted">Wyczyść filtry ✕</a>
+                <div class="row mt-3">
+                    <div class="col-md-12 d-flex justify-content-end align-items-center">
+                        <a asp-action="Index" class="text-decoration-none small text-muted me-3">Wyczyść filtry ✕</a>
+                        <button type="submit" class="btn btn-primary px-4">Filtruj</button>
                     </div>
                 </div>
             </form>
@@ -60,9 +69,10 @@
                     <tr>
                         <th>Data</th>
                         <th>Kategoria</th>
-                        <th>Opis</th>
+                        <th>Opis i Tagi</th>
                         <th class="text-end">Kwota</th>
-                        <th class="text-center">Akcje</th>
+                        @* Zablokowanie zawijania i minimalna szerokość dla kolumny akcji *@
+                        <th class="text-center" style="width: 1%; white-space: nowrap;">Akcje</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,16 +94,37 @@
                                         <span class="text-muted fst-italic">-</span>
                                     }
                                 </td>
-                                <td>@item.Description</td>
+                                <td>
+                                    <span class="fw-bold">@item.Description</span>
+
+                                    @* PRZYWRÓCONE WYŚWIETLANIE TAGÓW *@
+                                    @if (item.Tags != null && item.Tags.Any())
+                                    {
+                                        <div class="mt-1">
+                                            @foreach (var tag in item.Tags)
+                                            {
+                                                <span class="badge bg-info text-dark border border-info" style="font-size: 0.75em;">
+                                                    <i class="bi bi-tag-fill"></i> @tag.Name
+                                                </span>
+                                            }
+                                        </div>
+                                    }
+                                </td>
                                 <td class="text-end fw-bold @(isIncome ? "text-success" : "text-danger")">
                                     @(isIncome ? "+" : "-") @item.Amount.ToString("N2") zł
                                 </td>
-                                <td class="text-center">
-                                    <div class="btn-group btn-group-sm">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary">Edytuj</a>
-                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info">Szczegóły</a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">Usuń</a>
-                                    </div>
+
+                                @* NAPRAWIONE PRZYCISKI: Ikony zamiast tekstu, brak btn-group *@
+                                <td class="text-center text-nowrap">
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1" title="Edytuj">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info me-1" title="Szczegóły">
+                                        <i class="bi bi-info-circle"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Usuń">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
                                 </td>
                             </tr>
                         }
@@ -101,7 +132,8 @@
                     else
                     {
                         <tr>
-                            <td colspan="5" class="text-center py-4 text-muted">
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="bi bi-search h3 d-block mb-2"></i>
                                 <em>Nie znaleziono transakcji spełniających kryteria.</em>
                             </td>
                         </tr>

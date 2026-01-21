@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Nowa Transakcja";
+    // Rzutowanie ViewBag na listę, aby bezpiecznie sprawdzić czy ma elementy
+    var tags = ViewBag.AvailableTags as List<projekt_zespolowy.Models.Tag>;
 }
 
 <div class="card shadow-sm">
@@ -10,33 +12,60 @@
     </div>
     <div class="card-body">
 
-        @* BLOK OSTRZEŻENIA O PRZEKROCZENIU BUDŻETU *@
+        @* OSTRZEŻENIE O BUDŻECIE *@
         @if (ViewBag.BudgetExceeded == true)
         {
             <div class="alert alert-warning border-warning shadow-sm" role="alert">
                 <h4 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Przekroczenie budżetu!</h4>
                 <p>@ViewBag.ExceededMessage</p>
                 <hr>
-                <p class="mb-0">Kliknij przycisk <strong>Zapisz mimo to</strong> poniżej, aby zatwierdzić to przekroczenie.</p>
+                <p class="mb-0">Kliknij przycisk <strong>Zapisz mimo to</strong> poniżej, aby zatwierdzić.</p>
             </div>
         }
 
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            @* UKRYTE POLE - przechowuje informację, czy użytkownik widzi już ostrzeżenie *@
             <input type="hidden" name="confirmExceeded" value="@(ViewBag.BudgetExceeded == true ? "true" : "false")" />
+
+            @* --- POPRAWIONA SEKCJA TAGÓW --- *@
+            <div class="form-group mb-3">
+                <label class="control-label fw-bold">Tagi (opcjonalne):</label>
+                <div class="d-flex flex-wrap gap-2 border p-2 rounded bg-light">
+                    @if (tags != null && tags.Any())
+                    {
+                        foreach (var tag in tags)
+                        {
+                            <div class="form-check me-3">
+                                <input class="form-check-input" type="checkbox" name="selectedTags" value="@tag.Id" id="tag_@tag.Id">
+                                <label class="form-check-label" for="tag_@tag.Id">
+                                    @tag.Name
+                                </label>
+                            </div>
+                        }
+                        <div class="w-100 mt-2 border-top pt-2">
+                            <small class="text-muted">Brakuje tagu? <a asp-controller="Tags" asp-action="Create" target="_blank">Stwórz nowy w nowej karcie</a>, a potem odśwież tę stronę.</small>
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="text-muted small">
+                            Brak zdefiniowanych tagów.
+                            <a asp-controller="Tags" asp-action="Create" class="btn btn-sm btn-outline-primary ms-2">Dodaj pierwszy tag</a>
+                        </span>
+                    }
+                </div>
+            </div>
+            @* -------------------------------- *@
 
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label asp-for="Description" class="form-label fw-bold">Opis</label>
-                    <input asp-for="Description" class="form-control" placeholder="Np. Zakupy spożywcze" />
+                    <input asp-for="Description" class="form-control" placeholder="Np. Zakupy" />
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
-
                 <div class="col-md-6 mb-3">
                     <label asp-for="Amount" class="form-label fw-bold">Kwota (PLN)</label>
-                    <input asp-for="Amount" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                    <input asp-for="Amount" class="form-control" type="number" step="0.01" />
                     <span asp-validation-for="Amount" class="text-danger"></span>
                 </div>
             </div>
@@ -47,11 +76,9 @@
                     <input asp-for="Date" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
                     <span asp-validation-for="Date" class="text-danger"></span>
                 </div>
-
                 <div class="col-md-6 mb-3">
                     <label asp-for="Type" class="form-label fw-bold">Typ transakcji</label>
                     <select asp-for="Type" class="form-select" asp-items="Html.GetEnumSelectList<projekt_zespolowy.Models.TransactionType>()"></select>
-                    <span asp-validation-for="Type" class="text-danger"></span>
                 </div>
             </div>
 
@@ -60,12 +87,10 @@
                 <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId">
                     <option value="">-- Wybierz kategorię --</option>
                 </select>
-                <div class="form-text">Wybierz kategorię zarówno dla wydatków, jak i przychodów (np. Wypłata, Premia).</div>
             </div>
 
             <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                 <a asp-action="Index" class="btn btn-secondary me-md-2">Anuluj</a>
-
                 @if (ViewBag.BudgetExceeded == true)
                 {
                     <input type="submit" value="Zapisz mimo to" class="btn btn-warning px-4" />

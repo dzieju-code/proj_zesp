@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using projekt_zespolowy.Data;
 using projekt_zespolowy.Models;
 
 namespace projekt_zespolowy.Controllers
 {
+    [Authorize]
     public class LiabilitiesController : Controller
     {
         private readonly ApplicationDbContext _context;

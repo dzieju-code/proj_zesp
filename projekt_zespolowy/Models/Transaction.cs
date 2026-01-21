@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -33,5 +34,8 @@ namespace projekt_zespolowy.Models
 
         public string ApplicationUserId { get; set; }
         public virtual ApplicationUser ApplicationUser { get; set; }
+
+        [Display(Name = "Tagi")]
+        public virtual ICollection<Tag> Tags { get; set; } = new List<Tag>();
     }
 }

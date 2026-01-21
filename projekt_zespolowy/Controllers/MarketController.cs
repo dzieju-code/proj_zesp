@@ -5,9 +5,11 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.AspNetCore.Authorization;
 
 namespace projekt_zespolowy.Controllers
 {
+    [Authorize]
     public class MarketController : Controller
     {
         private readonly IHttpClientFactory _httpClientFactory;

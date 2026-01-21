@@ -1,0 +1,40 @@
+﻿@model IEnumerable<projekt_zespolowy.ViewModels.UserBalanceViewModel>
+
+@{
+    ViewData["Title"] = "Panel Administratora";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">👥 Panel Administratora</h1>
+
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Lista użytkowników i salda</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Email użytkownika</th>
+                        <th class="text-success">Przychody</th>
+                        <th class="text-danger">Wydatki</th>
+                        <th class="fw-bold">Balans</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Email</td>
+                            <td class="text-success">@item.TotalIncome.ToString("C")</td>
+                            <td class="text-danger">@item.TotalExpense.ToString("C")</td>
+                            <td class="fw-bold @(item.Balance >= 0 ? "text-success" : "text-danger")">
+                                @item.Balance.ToString("C")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -71,6 +71,12 @@
                 <a asp-controller="Settings" asp-action="Index" class="list-group-item list-group-item-action list-group-item-light p-3">
                     <i class="fas fa-cog me-3" style="width: 20px;"></i>Ustawienia
                 </a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-item">
+                        <a class="nav-link text-danger fw-bold" asp-controller="Admin" asp-action="Index">ADMIN PANEL</a>
+                    </li>
+                }
             </div>
         </div>
 
